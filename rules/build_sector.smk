@@ -997,6 +997,16 @@ rule build_afforestation_potentials:
         scripts("build_afforestation_potentials.py")
 
 
+rule build_biomass_potentials_override:
+    input:
+        biomip="resources/biomip_scenarios.ods",
+        biomass_potentials=resources("biomass_potentials_{horizon}.csv"),
+    output:
+        resources("biomass_potentials_custom_{horizon}.csv"),
+    script:
+        scripts("build_biomass_potentials_override.py")
+
+
 rule build_biomass_transport_costs:
     """Converts JRC biomass transport costs per country into EUR per km and MWh."""
     input:
