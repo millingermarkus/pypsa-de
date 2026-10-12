@@ -499,6 +499,8 @@ plotting:
     biomass to liquid CC: "#32DDD2"
     unsustainable solid biomass: "#998622"
     unsustainable bioliquids: "#32CD32"
+    oily residues: "#B8860B"
+    HVO: "#228B22"
     electrobiofuels: "#ff0000"
     BioSNG: "#123456"
     BioSNG CC: "#45233b"
