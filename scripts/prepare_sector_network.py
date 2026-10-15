@@ -4566,10 +4566,10 @@ def add_biomass(
             suffix=" unsustainable",
             bus=spatial.biogas.nodes,
             carrier="unsustainable biogas",
-            p_nom=unsustainable_biogas_potentials_spatial,
-            p_nom_extendable=False,
+            #p_nom_max=unsustainable_biogas_potentials_spatial,
+            p_nom_extendable=True,
             marginal_cost=costs.at["biogas", "fuel"],
-            e_sum_min=unsustainable_biogas_potentials_spatial,
+            #e_sum_min=unsustainable_biogas_potentials_spatial,
             e_sum_max=unsustainable_biogas_potentials_spatial,
         )
 
@@ -4578,10 +4578,10 @@ def add_biomass(
             spatial.biomass.nodes_unsustainable,
             bus=spatial.biomass.nodes,
             carrier="unsustainable solid biomass",
-            p_nom=unsustainable_solid_biomass_potentials_spatial,
-            p_nom_extendable=False,
+            #p_nom_max=unsustainable_solid_biomass_potentials_spatial,
+            p_nom_extendable=True,
             marginal_cost=costs.at["fuelwood", "fuel"],
-            e_sum_min=unsustainable_solid_biomass_potentials_spatial,
+            #e_sum_min=unsustainable_solid_biomass_potentials_spatial,
             e_sum_max=unsustainable_solid_biomass_potentials_spatial,
         )
 
@@ -4598,10 +4598,10 @@ def add_biomass(
             spatial.biomass.bioliquids,
             bus=spatial.biomass.bioliquids,
             carrier="unsustainable bioliquids",
-            p_nom=unsustainable_liquid_biofuel_potentials_spatial,
-            p_nom_extendable=False,
+            #p_nom_max=unsustainable_liquid_biofuel_potentials_spatial,
+            p_nom_extendable=True,
             marginal_cost=costs.at["biodiesel crops", "fuel"],
-            e_sum_min=unsustainable_liquid_biofuel_potentials_spatial,
+            #e_sum_min=unsustainable_liquid_biofuel_potentials_spatial,
             e_sum_max=unsustainable_liquid_biofuel_potentials_spatial,
         )
 
@@ -4640,7 +4640,8 @@ def add_biomass(
             carrier="unsustainable bioliquids",
             efficiency=1,
             efficiency2=-costs.at["oil", "CO2 intensity"] + upstream_emissions,
-            p_nom=unsustainable_liquid_biofuel_potentials_spatial,
+            p_nom_extendable=True,
+            #p_nom=unsustainable_liquid_biofuel_potentials_spatial,
             marginal_cost=costs.at["BtL", "VOM"],
         )
 
