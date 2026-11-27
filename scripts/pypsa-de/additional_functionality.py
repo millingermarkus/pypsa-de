@@ -991,6 +991,60 @@ def add_biomass_import_ban(n, countries):
             )
 
 
+def add_biomass_export_ban(n, countries):
+    """
+    Keep the solid biomass potentials of `countries` for their own use.
+
+    With biomass_spatial, the "<node> solid biomass transported" generators draw
+    on the EU-wide biomass limit, so other countries can use the potentials of
+    `countries`. This caps the use (local and transported) in all other
+    countries at the sum of their own local potentials. Together with the
+    EU-wide limit, the potentials of `countries` can then only be used there.
+    """
+    for carrier in ["solid biomass", "unsustainable solid biomass"]:
+        gens = n.generators.index[n.generators.carrier == carrier]
+        transported = gens[gens.str.endswith(" transported")]
+        if transported.empty:
+            continue
+
+        outside = gens[~gens.str[:2].isin(countries)]
+        local = outside.difference(transported)
+        limit = n.generators.loc[local, "e_sum_max"].sum()
+        if limit == float("inf"):
+            logger.warning(
+                f"Unlimited {carrier} potential outside {countries}. Skipping biomass export ban."
+            )
+            continue
+
+        logger.info(
+            f"Banning {carrier} exports from {countries}: limiting use elsewhere to {limit / 1e6:.2f} TWh.",
+        )
+
+        lhs = (
+            n.model["Generator-p"].loc[:, outside] * n.snapshot_weightings.generators
+        ).sum()
+
+        cname = f"{carrier}_export_ban-{'-'.join(countries)}"
+        if cname in n.global_constraints.index:
+            logger.warning(
+                f"Global constraint {cname} already exists. Dropping and adding it again."
+            )
+            n.global_constraints.drop(cname, inplace=True)
+
+        n.model.add_constraints(
+            lhs <= limit,
+            name=f"GlobalConstraint-{cname}",
+        )
+        n.add(
+            "GlobalConstraint",
+            cname,
+            constant=limit,
+            sense="<=",
+            type="",
+            carrier_attribute="",
+        )
+
+
 def additional_functionality(n, snapshots, snakemake):
     logger.info("Adding Ariadne-specific functionality")
 
@@ -1044,6 +1098,9 @@ def additional_functionality(n, snapshots, snakemake):
 
     if constraints.get("biomass_import_ban"):
         add_biomass_import_ban(n, constraints["biomass_import_ban"])
+
+    if constraints.get("biomass_export_ban"):
+        add_biomass_export_ban(n, constraints["biomass_export_ban"])
 
     if investment_year == 2020:
         adapt_nuclear_output(n)

@@ -478,6 +478,8 @@ solving:
           2045: 100.0
           2050: 100.0
     efuel_export_ban: false
+    # keep the solid biomass potentials (incl. SRC) of these countries for their own use
+    biomass_export_ban: [DE]
     limits_capacity_max:
       Generator:
         onwind:
