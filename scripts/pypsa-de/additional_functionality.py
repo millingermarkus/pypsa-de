@@ -518,7 +518,9 @@ def add_national_co2_budgets(n, snakemake, national_co2_budgets, investment_year
     nhours = n.snapshot_weightings.generators.sum()
     nyears = nhours / 8760
 
-    sectors = determine_emission_sectors(n.config["sector"])
+    # the national budgets are relative to the 1990 emissions including the
+    # international bunkers, as before the PyPSA-Eur v2026.11 merge
+    sectors = determine_emission_sectors(n.config["sector"], international_bunkers=True)
     energy_totals = pd.read_csv(snakemake.input.energy_totals, index_col=[0, 1])
 
     # convert MtCO2 to tCO2
