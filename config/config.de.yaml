@@ -296,6 +296,9 @@ sector:
       2030: 0.5
       2035: 0
     min_use_countries: [DE]
+  # cultivation emissions of the unsustainable bioliquids and of SRC (willow, which is
+  # then also priced as willow instead of fuelwood), CO2-removal data (JRC ENSPRESO)
+  unsustainable_biomass_upstream_emissions: true
   solar_thermal: false
   district_heating:
     potential: 0.3

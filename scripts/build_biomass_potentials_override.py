@@ -135,17 +135,17 @@ if weights.isna().any() or not abs(weights.sum() - 1) < 1e-6:
 # Eurostat-based potentials of the other countries are fuel. Put all on a feedstock
 # basis, which the conversion efficiency in prepare_sector_network turns into fuel.
 eta = snakemake.params.bioliquids_efficiency
-bl, bl_em = "unsustainable bioliquids", "unsustainable bioliquids upstream emissions"
-old_de_bioliquids = df.loc[de, bl].sum()
+bl = "unsustainable bioliquids"
+bl_em, bl_factor = bl + " upstream emissions", bl + " upstream factor"
 
 df.loc[de, bl] = subset.loc["1st gen for biodiesel/bioethanol", year] * weights
 df.loc[~de, bl] /= eta
 
 # the upstream emissions are absolute (t/a) for the fuel produced: keep them for the
-# other countries and scale them for DE with the fuel now produced
-if bl_em in df:
-    factor = df.loc[de, bl_em].sum() / old_de_bioliquids if old_de_bioliquids else 0.0
-    df.loc[de, bl_em] = factor * eta * df.loc[de, bl]
+# other countries and set them for DE from the factor (t/MWh fuel) and the fuel now
+# produced (the factor of the unsustainable solid biomass is per MWh and kept as is)
+if bl_em in df and bl_factor in df:
+    df.loc[de, bl_em] = df.loc[de, bl_factor] * eta * df.loc[de, bl]
 
 #Add new column for oily residues
 df["oily residues"] = 0.0

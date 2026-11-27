@@ -1158,7 +1158,7 @@ class SectorConfig(BaseModel):
     )
     unsustainable_biomass_upstream_emissions: bool = Field(
         False,
-        description="Add the cultivation emissions of the unsustainable bioliquids to their use: field N2O and soil acidification, and the production of imported nitrogen fertiliser. The factors are in CO2 equivalents, although the emission limit otherwise counts CO2 only.",
+        description="Add the cultivation emissions of the unsustainable bioliquids and of the unsustainable solid biomass (short rotation coppice, willow) to their use: field N2O and soil acidification, and the production of imported nitrogen fertiliser. The unsustainable solid biomass is then also priced as willow instead of fuelwood. The factors are in CO2 equivalents, although the emission limit otherwise counts CO2 only.",
     )
     biogas_upgrading: bool = Field(True, description="Biogas upgrading.")
     biogas_upgrading_cc: bool = Field(

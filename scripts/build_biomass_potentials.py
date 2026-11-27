@@ -268,13 +268,16 @@ def convert_nuts2_to_regions(
 
 def upstream_emission_factors(fn: str, year: int) -> pd.DataFrame:
     """
-    Upstream emission factors of bioethanol and biodiesel per country
-    (tCO2eq/MWh), linearly interpolated to the given year.
+    Upstream emission factors of bioethanol, biodiesel and the solid biomass of
+    short rotation coppice (willow) per country (tCO2eq/MWh), and the willow
+    price (EUR/MWh), linearly interpolated to the given year.
     """
     table = pd.read_csv(fn, index_col=0)
     factors = {}
-    for fuel in ["bioethanol", "biodiesel"]:
+    for fuel in ["bioethanol", "biodiesel", "solid biomass", "solid biomass price"]:
         df = table.filter(regex=rf"^{fuel}_\d{{4}}$")
+        if df.empty:
+            continue
         years = df.columns.str[-4:].astype(int)
         factors[fuel] = df.apply(lambda row: np.interp(year, years, row), axis=1)
     return pd.DataFrame(factors)
@@ -402,6 +405,23 @@ def add_unsustainable_potentials(
         .infer_objects(copy=False)
     )
 
+    if upstream_emissions is not None:
+        # per-unit values for all regions, also those without a potential, so that
+        # potentials set later (e.g. by an override) get the right emissions
+        countries = df.index.str[:2]
+        per_unit = {
+            "unsustainable bioliquids upstream factor": factor,
+            "unsustainable solid biomass upstream factor": upstream_emissions.get(
+                "solid biomass"
+            ),
+            "unsustainable solid biomass price": upstream_emissions.get(
+                "solid biomass price"
+            ),
+        }
+        for col, values in per_unit.items():
+            if values is not None:
+                df[col] = values.reindex(countries).fillna(values.mean()).values
+
     return df
 
 
@@ -483,7 +503,9 @@ if __name__ == "__main__":
         upstream_emissions,
     )
 
-    df *= 1e6  # TWh/a to MWh/a
+    # TWh/a to MWh/a, except the per-unit factors (tCO2eq/MWh) and prices (EUR/MWh)
+    per_unit = df.columns.str.endswith((" upstream factor", " price"))
+    df.loc[:, ~per_unit] *= 1e6
     df.index.name = "MWh/a"
 
     df.to_csv(snakemake.output.biomass_potentials)

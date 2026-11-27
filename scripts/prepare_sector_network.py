@@ -4477,6 +4477,38 @@ def add_biomass(
             "oily residues"
         ].sum()
 
+    # unsustainable solid biomass (short rotation coppice): with upstream emissions,
+    # priced as willow and fed to the solid biomass bus through a link that emits
+    # the cultivation emissions; otherwise priced as fuelwood
+    src_factor_col = "unsustainable solid biomass upstream factor"
+    src_upstream = (
+        options["unsustainable_biomass_upstream_emissions"]
+        and src_factor_col in biomass_potentials
+    )
+    if src_upstream:
+        # per-unit columns, undo the scaling of the potentials with nyears
+        src_factor = biomass_potentials[src_factor_col] / nyears
+        src_price = biomass_potentials["unsustainable solid biomass price"] / nyears
+        if options["biomass_spatial"]:
+            src_factor = src_factor.rename(
+                index=lambda x: x + " unsustainable solid biomass"
+            )
+            src_price = src_price.rename(
+                index=lambda x: x + " unsustainable solid biomass"
+            )
+        else:
+            weight = biomass_potentials["unsustainable solid biomass"]
+            src_factor = (
+                (src_factor * weight).sum() / weight.sum()
+                if weight.sum() > 0
+                else src_factor.mean()
+            )
+            src_price = src_price.mean()
+        src_bus = spatial.biomass.nodes_unsustainable
+    else:
+        src_price = costs.at["fuelwood", "fuel"]
+        src_bus = spatial.biomass.nodes
+
     n.add("Carrier", "biogas")
     n.add("Carrier", "solid biomass")
 
@@ -4615,15 +4647,33 @@ def add_biomass(
             e_sum_max=unsustainable_biogas_potentials_spatial,
         )
 
+        if src_upstream:
+            n.add(
+                "Bus",
+                spatial.biomass.nodes_unsustainable,
+                location=spatial.biomass.locations,
+                carrier="unsustainable solid biomass",
+                unit="MWh_LHV",
+            )
+            n.add(
+                "Link",
+                spatial.biomass.nodes_unsustainable,
+                bus0=spatial.biomass.nodes_unsustainable,
+                bus1=spatial.biomass.nodes,
+                bus2="co2 atmosphere",
+                carrier="unsustainable solid biomass",
+                efficiency=1.0,
+                efficiency2=src_factor,
+                p_nom_extendable=True,
+            )
+
         n.add(
             "Generator",
             spatial.biomass.nodes_unsustainable,
-            bus=spatial.biomass.nodes,
+            bus=src_bus,
             carrier="unsustainable solid biomass",
-            #p_nom_max=unsustainable_solid_biomass_potentials_spatial,
             p_nom_extendable=True,
-            marginal_cost=costs.at["fuelwood", "fuel"],
-            #e_sum_min=unsustainable_solid_biomass_potentials_spatial,
+            marginal_cost=src_price,
             e_sum_max=unsustainable_solid_biomass_potentials_spatial,
         )
 
@@ -4802,10 +4852,10 @@ def add_biomass(
                 "Generator",
                 spatial.biomass.nodes_unsustainable,
                 suffix=" transported",
-                bus=spatial.biomass.nodes,
+                bus=src_bus,
                 carrier="unsustainable solid biomass",
                 p_nom=10000,
-                marginal_cost=costs.at["fuelwood", "fuel"]
+                marginal_cost=src_price
                 + bus_transport_costs.rename(
                     dict(
                         zip(
