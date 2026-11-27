@@ -628,6 +628,14 @@ solving:
             2040: 0
             2045: 0
             2050: 0
+        # current output of the existing biogas CHPs (~29 TWh_el), decreasing as plants
+        # leave EEG support and retire (25 a lifetime, no new biogas CHPs in the model)
+        biogas CHP:
+          DE:
+            2025: 29
+            2030: 20
+            2035: 10
+            2040: 0
     limits_production_max:
       Link:
         H2 Electrolysis:
