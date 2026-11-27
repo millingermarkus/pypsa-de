@@ -414,6 +414,92 @@ def electricity_import_limits(n, investment_year, limits_volume_max):
         )
 
 
+def bunker_correction(
+    n, ct, domestic_aviation_factor, domestic_navigation_factor, shipping_meoh_links
+):
+    """
+    Count the non-fossil carbon in the international bunkers of country `ct`.
+
+    The carbon credit of non-fossil fuels is counted in full where they are made
+    (or at the border, for imports), but only the domestic share of their
+    combustion in aviation and shipping is counted in the national constraint.
+    Without a correction, non-fossil fuel burnt in international bunkers would
+    leave a net negative emission in the country. This adds the international
+    share of their combustion:
+
+    (1) Oil: linear approximation, the non-fossil oil entering the country's oil
+    bus is spread evenly over its fixed oil demands, so international aviation
+    and shipping get their share of it. Endogenous oil uses (e.g. oil boilers and
+    power plants) are left out of the shares.
+    (2) Methanol: all methanol in the country is non-fossil (biomass,
+    e-methanol, or imports credited at the border), so the international share
+    of shipping methanol is counted as well.
+    """
+    weights = n.snapshot_weightings.generators
+    oil_co2_intensity = 0.2571  # tCO2/MWh, as for the oil imports and exports
+    terms = []
+
+    def annual_load(carrier):
+        loads = n.loads.index[
+            (n.loads.index.str[:2] == ct) & (n.loads.carrier == carrier)
+        ]
+        ts = n.loads_t.p_set.columns.intersection(loads)
+        static = loads.difference(ts)
+        return (
+            n.loads_t.p_set[ts].mul(weights, axis=0).sum().sum()
+            + n.loads.loc[static, "p_set"].sum() * weights.sum()
+        )
+
+    oil_demand = {
+        carrier: annual_load(carrier)
+        for carrier in [
+            "kerosene for aviation",
+            "shipping oil",
+            "land transport oil",
+            "naphtha for industry",
+            "agriculture machinery oil",
+        ]
+    }
+    total_oil = sum(oil_demand.values())
+    renewable_into_oil = n.links.index[
+        (n.links.bus1 == f"{ct} oil")
+        & (n.links.bus0.map(n.buses.carrier) == "renewable oil")
+    ]
+    if total_oil > 0 and not renewable_into_oil.empty:
+        bunker_share = (
+            (1 - domestic_aviation_factor) * oil_demand["kerosene for aviation"]
+            + (1 - domestic_navigation_factor) * oil_demand["shipping oil"]
+        ) / total_oil
+        logger.info(
+            f"Counting the international bunker share ({bunker_share:.1%}) of the "
+            f"non-fossil oil in {ct} ({', '.join(renewable_into_oil)})"
+        )
+        terms.append(
+            (
+                n.model["Link-p"].loc[:, renewable_into_oil]
+                * bunker_share
+                * oil_co2_intensity
+                * weights
+            ).sum()
+        )
+
+    if not shipping_meoh_links.empty:
+        logger.info(
+            f"Counting the international share ({1 - domestic_navigation_factor:.1%}) "
+            f"of shipping methanol in {ct}"
+        )
+        terms.append(
+            (
+                n.model["Link-p"].loc[:, shipping_meoh_links.index]
+                * shipping_meoh_links.efficiency2
+                * weights
+            ).sum()
+            * (1 - domestic_navigation_factor)
+        )
+
+    return terms
+
+
 def add_national_co2_budgets(n, snakemake, national_co2_budgets, investment_year):
     """
     Add a set of emissions limit constraints for specified countries.
@@ -440,7 +526,8 @@ def add_national_co2_budgets(n, snakemake, national_co2_budgets, investment_year
 
     co2_total_totals = co2_totals[sectors].sum(axis=1) * nyears
 
-    relative = n.config["solving"]["constraints"]["co2_budget_national_mode"].get("relative", True)
+    national_mode = n.config["solving"]["constraints"].get("co2_budget_national_mode", {})
+    relative = national_mode.get("relative", True)
     
     for ct in national_co2_budgets:
 
@@ -557,6 +644,15 @@ def add_national_co2_budgets(n, snakemake, national_co2_budgets, investment_year
         logger.info(
             f"Adding domestic shipping emissions for {ct} with a factor of {domestic_navigation_factor}"
         )
+
+        if national_mode.get("bunker_correction", True):
+            lhs += bunker_correction(
+                n,
+                ct,
+                domestic_aviation_factor,
+                domestic_navigation_factor,
+                shipping_meoh_links,
+            )
 
         # Adding Efuel imports and exports to constraint
         incoming_oil = n.links.index[n.links.index == f"EU renewable oil -> {ct} oil"]

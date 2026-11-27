@@ -424,6 +424,7 @@ def unravel_carbonaceous_fuels(
         "biomass to liquid CC",
         "electrobiofuels",
         "Fischer-Tropsch",
+        "HVO",
     ]
     renewable_oil_DE = n.links[
         (n.links.carrier.isin(renewable_oil_carrier)) & (n.links.index.str[:2] == "DE")
