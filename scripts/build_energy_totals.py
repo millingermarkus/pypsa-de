@@ -1076,17 +1076,19 @@ if __name__ == "__main__":
 
     energy = build_energy_totals(reference, eurostat, swiss, idees)
     update_residential_from_eurostat(energy, snakemake.input.eurostat_households)
-    energy.loc[countries].to_csv(snakemake.output.energy_name)
+    # sorted, as the config may list the countries in any order and the
+    # (country, year) index is sliced by level later (e.g. build_heat_totals)
+    energy.loc[countries].sort_index().to_csv(snakemake.output.energy_name)
 
     district_heat_share = build_district_heat_share(
         reference, energy.loc[idees_countries], snakemake.input.district_heat_share
     )
-    district_heat_share.loc[countries].to_csv(snakemake.output.district_heat_share)
+    district_heat_share.loc[countries].sort_index().to_csv(snakemake.output.district_heat_share)
 
     transport = build_transport_data(
         reference, population, idees, snakemake.input.swiss_transport
     )
-    transport.loc[countries].to_csv(snakemake.output.transport_name)
+    transport.loc[countries].sort_index().to_csv(snakemake.output.transport_name)
 
     heating_efficiencies = build_heating_efficiencies(reference, idees)
-    heating_efficiencies.loc[countries].to_csv(snakemake.output.heating_efficiencies)
+    heating_efficiencies.loc[countries].sort_index().to_csv(snakemake.output.heating_efficiencies)

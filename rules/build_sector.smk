@@ -1132,6 +1132,10 @@ rule build_industry_sector_ratios:
             "industry",
             subset=[
                 "reference_year",
+                # pypsa-de: split of the steam processing demand
+                "steam_biomass_fraction",
+                "steam_hydrogen_fraction",
+                "steam_electricity_fraction",
                 "H2_DRI",
                 "elec_DRI",
                 "MWh_NH3_per_tNH3",
