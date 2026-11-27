@@ -31,23 +31,7 @@ from scripts.lib.validation.config import (
 
 configfile: "config/config.default.yaml"
 configfile: "config/plotting.default.yaml"
-<<<<<<< ours
 configfile: "config/config.de.yaml"
-||||||| base
-
-
-if Path("config/config.yaml").exists():
-
-    configfile: "config/config.yaml"
-=======
-
-
-if Path("config/config.yaml").exists() and yaml.safe_load(
-    Path("config/config.yaml").read_text()
-):
-
-    configfile: "config/config.yaml"
->>>>>>> theirs
 
 
 migrate_deprecated_keys(config)
@@ -152,137 +136,11 @@ else:
     MYOPIC_OUTPUTS = []
 
 
-<<<<<<< ours
-def get_sector_network_plots(w):
-    """Returns sector-specific network plots if enabled and not perfect foresight."""
-    if config["foresight"] == "perfect" or not config_provider("sector", "enabled")(w):
-        return []
-
-    plots = []
-    if config_provider("sector", "H2_network")(w):
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/h2_network_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-            )
-        )
-    if config_provider("sector", "gas_network")(w):
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/ch4_network_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-            )
-        )
-    return plots
-
-
-def get_balance_map_plots(w):
-    """Returns balance map plots (static + interactive) if configured and not perfect foresight."""
-    if config["foresight"] == "perfect":
-        return []
-
-    plots = []
-
-    # Static balance maps (PDF)
-    static_carriers = config_provider("plotting", "balance_map", "bus_carriers")(w)
-    if static_carriers:
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/balance_map_{carrier}_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-                carrier=static_carriers,
-            )
-        )
-
-        # Interactive balance maps (HTML)
-    interactive_carriers = config_provider(
-        "plotting", "balance_map_interactive", "bus_carriers"
-    )(w)
-    if interactive_carriers:
-        plots.extend(
-            expand(
-                RESULTS + "maps/interactive/balance_map_{carrier}_{horizon}.html",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-                carrier=interactive_carriers,
-            )
-        )
-
-    return plots
-
-
 include: "rules/pypsa-de/retrieve.smk"
 include: "rules/pypsa-de/modifications.smk"
 include: "rules/pypsa-de/reporting.smk"
 
 
-||||||| base
-def get_sector_network_plots(w):
-    """Returns sector-specific network plots if enabled and not perfect foresight."""
-    if config["foresight"] == "perfect" or not config_provider("sector", "enabled")(w):
-        return []
-
-    plots = []
-    if config_provider("sector", "H2_network")(w):
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/h2_network_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-            )
-        )
-    if config_provider("sector", "gas_network")(w):
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/ch4_network_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-            )
-        )
-    return plots
-
-
-def get_balance_map_plots(w):
-    """Returns balance map plots (static + interactive) if configured and not perfect foresight."""
-    if config["foresight"] == "perfect":
-        return []
-
-    plots = []
-
-    # Static balance maps (PDF)
-    static_carriers = config_provider("plotting", "balance_map", "bus_carriers")(w)
-    if static_carriers:
-        plots.extend(
-            expand(
-                RESULTS + "maps/static/balance_map_{carrier}_{horizon}.pdf",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-                carrier=static_carriers,
-            )
-        )
-
-        # Interactive balance maps (HTML)
-    interactive_carriers = config_provider(
-        "plotting", "balance_map_interactive", "bus_carriers"
-    )(w)
-    if interactive_carriers:
-        plots.extend(
-            expand(
-                RESULTS + "maps/interactive/balance_map_{carrier}_{horizon}.html",
-                horizon=config["planning_horizons"],
-                run=config["run"]["name"],
-                carrier=interactive_carriers,
-            )
-        )
-
-    return plots
-
-
-=======
->>>>>>> theirs
 rule all:
     input:
         expand(CORE_OUTPUTS, run=config["run"]["name"]),
@@ -464,7 +322,6 @@ rule sync_dry:
         rsync -uvarh --no-g {params.cluster}/results . -n || echo "No results directory, skipping rsync"
         rsync -uvarh --no-g {params.cluster}/logs . -n || echo "No logs directory, skipping rsync"
         """
-<<<<<<< ours
 
 
 rule clean:
@@ -476,12 +333,9 @@ rule clean:
         shutil.rmtree("resources")
         shutil.rmtree("results")
         print("Data downloaded to data/ has not been cleaned.")
-||||||| base
-=======
 
 
 # use the one-line rule docstrings as job messages
 for r in workflow.rules:
     if r.message is None and r.docstring:
         r.message = r.docstring
->>>>>>> theirs

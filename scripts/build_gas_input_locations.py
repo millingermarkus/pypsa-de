@@ -37,16 +37,8 @@ def read_scigrid_gas(fn: str) -> gpd.GeoDataFrame:
     return df
 
 
-<<<<<<< ours
-def build_gem_lng_data(fn):
-    df = pd.read_excel(fn, sheet_name="LNG terminals - data", engine="openpyxl")
-||||||| base
-def build_gem_lng_data(fn):
-    df = pd.read_excel(fn, sheet_name="LNG terminals - data")
-=======
 def build_gem_lng_data(fn: str) -> gpd.GeoDataFrame:
-    df = pd.read_excel(fn, sheet_name="LNG terminals - data")
->>>>>>> theirs
+    df = pd.read_excel(fn, sheet_name="LNG terminals - data", engine="openpyxl")
     df = df.set_index("ComboID")
 
     remove_country = ["Cyprus", "Turkey"]  # noqa: F841
@@ -71,16 +63,8 @@ def build_gem_lng_data(fn: str) -> gpd.GeoDataFrame:
     return gdf
 
 
-<<<<<<< ours
-def build_gem_prod_data(fn):
-    df = pd.read_excel(fn, sheet_name="Gas extraction - main", engine="openpyxl")
-||||||| base
-def build_gem_prod_data(fn):
-    df = pd.read_excel(fn, sheet_name="Gas extraction - main")
-=======
 def build_gem_prod_data(fn: str) -> gpd.GeoDataFrame:
-    df = pd.read_excel(fn, sheet_name="Gas extraction - main")
->>>>>>> theirs
+    df = pd.read_excel(fn, sheet_name="Gas extraction - main", engine="openpyxl")
     df = df.set_index("GEM Unit ID")
 
     remove_country = ["Cyprus", "Türkiye"]  # noqa: F841

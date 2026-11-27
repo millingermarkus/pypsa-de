@@ -329,23 +329,12 @@ def update_heat_pump_efficiency(
 
     # get names of heat pumps in previous iteration that cannot be replaced by direct utilisation in this iteration
     heat_pump_idx_previous_iteration = n_p.links.index[
-<<<<<<< ours
-        n_p.links.index.str.contains("urban central.*heat pump")
-||||||| base
-        n_p.links.index.str.contains("heat pump")
-        & n_p.links.index.str[:-4].isin(
-            n.links_t.efficiency.columns.str.rstrip(  # sources that can be directly used are no longer represented by heat pumps in the dynamic efficiency dataframe
-                str(year)
-            )
-        )
-=======
         n_p.links.index.str.contains("urban central.*heat pump")
         & n_p.links.index.str[:-4].isin(
             n.links_t.efficiency.columns.str.rstrip(  # sources that can be directly used are no longer represented by heat pumps in the dynamic efficiency dataframe
                 str(year)
             )
         )
->>>>>>> theirs
     ]
     # construct names of same-technology heat pumps in the current iteration
     corresponding_idx_this_iteration = heat_pump_idx_previous_iteration.str[:-4] + str(

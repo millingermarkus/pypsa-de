@@ -31,16 +31,7 @@ import xarray as xr
 
 from scripts.build_energy_totals import cartesian
 from scripts.definitions.heat_system import HeatSystem
-<<<<<<< ours
-from scripts.prepare_sector_network import (
-    cluster_heat_buses,
-    define_spatial,
-)
-||||||| base
-from scripts.prepare_sector_network import cluster_heat_buses, define_spatial
-=======
 from scripts.prepare_sector_network import cement_kiln_parameters, define_spatial
->>>>>>> theirs
 
 logger = logging.getLogger(__name__)
 
@@ -169,13 +160,8 @@ def add_power_capacities_installed_before_baseyear(
     german_chps_file: str,
     countries: list[str],
     capacity_threshold: float,
-<<<<<<< ours
     lifetime_values: dict[str, float],
     lifetime_gas_chp: int,
-||||||| base
-    lifetime_values: dict[str, float],
-=======
->>>>>>> theirs
     renewable_carriers: list[str],
     spatial: SimpleNamespace,
     options: dict,
@@ -202,19 +188,11 @@ def add_power_capacities_installed_before_baseyear(
         List of countries to consider
     capacity_threshold : float
         Minimum capacity threshold
-<<<<<<< ours
     lifetime_values : dict
         Default values for missing data
     lifetime_gas_chp: int,
         Lifetime for gas CHPs if missing
     renewable_carriers: list[str]
-||||||| base
-    lifetime_values : dict
-        Default values for missing data
-    renewable_carriers: list
-=======
-    renewable_carriers: list
->>>>>>> theirs
         List of renewable carriers in the network
     spatial: SimpleNamespace
         Container of spatial data
@@ -1457,13 +1435,8 @@ def main(
         german_chps_file=inputs.get("german_chps", ""),
         countries=params.countries,
         capacity_threshold=params.existing_capacities["threshold_capacity"],
-<<<<<<< ours
         lifetime_values=params.costs["fill_values"],
         lifetime_gas_chp=params.existing_capacities["fill_value_gas_chp_lifetime"],
-||||||| base
-        lifetime_values=params.costs["fill_values"],
-=======
->>>>>>> theirs
         renewable_carriers=renewable_carriers,
         spatial=spatial,
         options=options,

@@ -25,15 +25,10 @@ gurobi.log
 /logs
 /notebooks
 /data/*
-<<<<<<< ours
 # Allowlist a small subset under data/pypsa-de.
 # Important: parent directories must be un-ignored for negations to take effect.
 !/data/pypsa-de/
 /cutouts
-||||||| base
-/cutouts
-=======
->>>>>>> theirs
 /tmp
 doc/_build
 _build

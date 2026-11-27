@@ -1085,12 +1085,6 @@ sector:
     CO2 pipeline:
       efficiency_per_1000km: 1
   H2_network: true
-<<<<<<< ours
-  gas_network: false
-  regional_gas_demand: false
-||||||| base
-  gas_network: true
-=======
   transport_corridors:
     H2:
       min_degree: 1
@@ -1101,8 +1095,8 @@ sector:
     biomass:
       min_degree: 1
       max_offshore_distance: .inf
-  gas_network: true
->>>>>>> theirs
+  gas_network: false
+  regional_gas_demand: false
   H2_retrofit: false
   H2_retrofit_capacity_per_CH4: 0.6
   gas_network_connectivity_upgrade: 1
@@ -1272,14 +1266,9 @@ industry:
   hotmaps_locate_missing: false
   reference_year: 2023
   oil_refining_emissions: 0.013
-<<<<<<< ours
   gas_compression_losses: 0.04
-||||||| base
-
-=======
   temporal_electricity_industry_load: true
 
->>>>>>> theirs
 # docs in https://pypsa-eur.readthedocs.io/en/latest/configuration/#costs_cf
 
 costs:

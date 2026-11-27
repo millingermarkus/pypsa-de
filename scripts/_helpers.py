@@ -210,16 +210,13 @@ def get_scenarios(run: dict) -> dict:
         fn = Path(scenario_config["file"])
         if fn.exists():
             scenarios = yaml.safe_load(fn.read_text())
-<<<<<<< ours
             if scenarios is None:
                 print(
                     "WARNING! Scenario management enabled but scenarios file appears to be empty."
                 )
-||||||| base
-=======
+                scenarios = {}
             for overrides in scenarios.values():
                 migrate_deprecated_keys(overrides)
->>>>>>> theirs
             if run["name"] == "all":
                 run["name"] = list(scenarios.keys())
             return scenarios

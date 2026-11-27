@@ -108,11 +108,6 @@ def get_compose_inputs(w):
             ),
             hourly_heat_demand_total=resources("hourly_heat_demand_total.nc"),
             industrial_production=resources("industrial_production_{horizon}.csv"),
-<<<<<<< ours
-            district_heat_share=resources("district_heat_share_{horizon}-modified.csv"),
-||||||| base
-            district_heat_share=resources("district_heat_share_{horizon}.csv"),
-=======
             industry_sector_ratios=(
                 resources("industry_sector_ratios_{horizon}.csv")
                 if "cement" in sector["endogenous_sectors"]
@@ -125,8 +120,7 @@ def get_compose_inputs(w):
                 and horizon == horizons[0]
                 else []
             ),
-            district_heat_share=resources("district_heat_share_{horizon}.csv"),
->>>>>>> theirs
+            district_heat_share=resources("district_heat_share_{horizon}-modified.csv"),
             heating_efficiencies=resources("heating_efficiencies.csv"),
             existing_heating_distribution=(
                 resources("existing_heating_distribution_{horizon}.csv")
@@ -135,13 +129,8 @@ def get_compose_inputs(w):
                     f"existing_heating_distribution_extended_{horizons[0]}.csv"
                 )
             ),
-<<<<<<< ours
             german_chps=resources("german_chp.csv"),
             temp_soil_total=resources("temp_soil_total.nc"),
-||||||| base
-            temp_soil_total=resources("temp_soil_total.nc"),
-=======
->>>>>>> theirs
             temp_air_total=resources("temp_air_total.nc"),
             cop_profiles=resources("cop_profiles_{horizon}.nc"),
             direct_heat_source_utilisation_profiles=resources(
@@ -340,7 +329,6 @@ rule compose_network:
         horizons=config_provider("planning_horizons"),
         co2_budget=config_provider("co2_budget"),
         adjustments=config_provider("adjustments"),
-<<<<<<< ours
         # pypsa-de specific
         planning_horizons=config_provider("planning_horizons"),
         efuel_export_ban=config_provider("solving", "constraints", "efuel_export_ban"),
@@ -382,14 +370,7 @@ rule compose_network:
         deactivate_early_transmission_expansion=config_provider(
             "pypsa-de", "deactivate_early_transmission_expansion"
         ),
-    message:
-        "Composing network for horizon {wildcards.horizon}"
-||||||| base
-    message:
-        "Composing network for horizon {wildcards.horizon}"
-=======
         nice_names=config_provider("plotting", "nice_names"),
         tech_colors=config_provider("plotting", "tech_colors"),
->>>>>>> theirs
     script:
         scripts("compose_network.py")

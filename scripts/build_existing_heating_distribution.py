@@ -2,48 +2,6 @@
 #
 # SPDX-License-Identifier: MIT
 """
-<<<<<<< ours
-Builds table of existing heat generation capacities for initial planning
-horizon.
-
-Existing heat generation capacities are distributed to nodes based on population.
-Within the nodes, the capacities are distributed to sectors (residential and services) based on sectoral consumption and urban/rural based population distribution.
-
-Inputs:
--------
-- Existing heating generators: `data/existing_heating_raw.csv` per country
-- Population layout: `resources/{run_name}/pop_layout_s<simpl>_<clusters>.csv`. Output of `scripts/build_clustered_population_layout.py`
-- Population layout with energy demands: `resources/<run_name>/pop_weighted_energy_totals_s_<clusters>.csv`
-- District heating share: `resources/<run_name>/district_heat_share_base_s<simpl>_<clusters>_<planning_horizons>.csv`
-
-Outputs:
---------
-- Existing heat generation capacities distributed to nodes: `resources/{run}/existing_heating_distribution_{horizon}.csv`
-
-
-Notes
------
-- Data for Albania, Montenegro and Macedonia is not included in input database and assumed 0.
-- Coal and oil boilers are assimilated to oil boilers.
-- All ground-source heat pumps are assumed in rural areas and all air-source heat pumps are assumed to be in urban areas.
-||||||| base
-Builds table of existing heat generation capacities for initial planning
-horizon.
-
-Existing heat generation capacities are distributed to nodes based on population.
-Within the nodes, the capacities are distributed to sectors (residential and services) based on sectoral consumption and urban/rural based population distribution.
-
-Outputs:
---------
-- Existing heat generation capacities distributed to nodes: `resources/{run}/existing_heating_distribution_{horizon}.csv`
-
-
-Notes
------
-- Data for Albania, Montenegro and Macedonia is not included in input database and assumed 0.
-- Coal and oil boilers are assimilated to oil boilers.
-- All ground-source heat pumps are assumed in rural areas and all air-source heat pumps are assumed to be in urban areas.
-=======
 Build existing heat generation capacities per node, sector and technology for the first planning horizon.
 
 Country-level capacities of gas, oil, coal and biomass boilers, resistive
@@ -55,7 +13,6 @@ fraction from [build_district_heat_share][]. Coal boilers are merged into oil
 boilers; all ground-source heat pumps are assigned to rural areas and all
 air-source heat pumps to urban areas. Albania, Montenegro, North Macedonia,
 Cyprus and Malta are missing from the dataset and get zero capacity.
->>>>>>> theirs
 
 References
 ----------

@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-<<<<<<< ours
 cff-version: 1.2.0
 message: "If you use this model, please cite both the article from the preferred-citation section and the base model pypsa-eur from the references section."
 title: "PyPSA-DE: An open sector-coupled optimisation model of the German energy system"
@@ -10,19 +9,6 @@ repository: https://github.com/pypsa/pypsa-de
 version: 0.3.0
 doi: "10.5281/zenodo.15096969"
 date-released: "Mar 27, 2025"
-||||||| base
-cff-version: 1.1.0
-message: "If you use this package, please cite it in the following way."
-title: "PyPSA-Eur: An open sector-coupled optimisation model of the European energy system"
-repository: https://github.com/pypsa/pypsa-eur
-version: v2026.09.0
-=======
-cff-version: 1.1.0
-message: "If you use this package, please cite it in the following way."
-title: "PyPSA-Eur: An open sector-coupled optimisation model of the European energy system"
-repository: https://github.com/pypsa/pypsa-eur
-version: v2026.11.0
->>>>>>> theirs
 license: MIT
 preferred-citation:
   - type: article

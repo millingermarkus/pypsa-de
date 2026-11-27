@@ -740,17 +740,7 @@ rule build_eurostat_balances:
         benchmarks("build_eurostat_balances")
     threads: 1
     resources:
-<<<<<<< ours
         mem_mb=8000,
-    message:
-        "Building Eurostat energy balances"
-||||||| base
-        mem_mb=4000,
-    message:
-        "Building Eurostat energy balances"
-=======
-        mem_mb=8000,
->>>>>>> theirs
     script:
         scripts("build_eurostat_balances.py")
 
@@ -1223,13 +1213,7 @@ rule build_industrial_production_per_country:
         benchmarks("build_industrial_production_per_country")
     threads: 8
     resources:
-<<<<<<< ours
-        mem_mb=8000,
-||||||| base
-        mem_mb=2000,
-=======
         mem_mb=16000,
->>>>>>> theirs
     params:
         industry=config_provider(
             "industry",

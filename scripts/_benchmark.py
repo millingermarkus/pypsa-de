@@ -2,10 +2,6 @@
 #
 # SPDX-License-Identifier: MIT
 
-<<<<<<< ours
-||||||| base
-
-=======
 """
 Utilities for measuring memory consumption and run time.
 
@@ -16,7 +12,6 @@ plus a simple `timer` context manager. The solve rules use it to record peak
 memory.
 """
 
->>>>>>> theirs
 import logging
 import os
 import signal
