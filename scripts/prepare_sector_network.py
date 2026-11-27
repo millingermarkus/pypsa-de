@@ -4531,7 +4531,7 @@ def add_biomass(
         bus=spatial.biomass.oily_residues,
         carrier="oily residues",
         p_nom_extendable=True,
-        marginal_cost=costs.at["biodiesel crops", "fuel"],
+        marginal_cost=100,
         e_sum_max=oily_residue_potentials_spatial,
     )
 
@@ -4540,11 +4540,13 @@ def add_biomass(
         spatial.biomass.oily_residues,
         bus0=spatial.biomass.oily_residues,
         bus1=spatial.oil.nodes,
+        bus2="co2 atmosphere",
         carrier="HVO",
         efficiency=0.9,
+        efficiency2=-0.9 * costs.at["oil", "CO2 intensity"],
         p_nom_extendable=True,
-        capital_cost=costs.at["HVO", "capital_cost"],
-        marginal_cost=costs.at["HVO", "VOM"],
+        capital_cost=costs.at["HVO", "capital_cost"]*0.9,
+        marginal_cost=costs.at["HVO", "VOM"]*0.9,
     )
 
 
