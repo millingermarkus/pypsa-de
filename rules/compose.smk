@@ -332,9 +332,6 @@ rule compose_network:
         # pypsa-de specific
         planning_horizons=config_provider("planning_horizons"),
         efuel_export_ban=config_provider("solving", "constraints", "efuel_export_ban"),
-        biomass_import_ban=config_provider(
-            "solving", "constraints", "biomass_import_ban", default=[]
-        ),
         enable_kernnetz=config_provider("wasserstoff_kernnetz", "enable"),
         pypsa_de_enabled=config_provider("pypsa-de", "enable"),
         technology_occurrence=config_provider("first_technology_occurrence"),
