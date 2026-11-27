@@ -20,7 +20,6 @@ from scripts._helpers import (
     mock_snakemake,
     set_scenario_config,
 )
-from scripts.add_electricity import calculate_annuity
 
 pypsa.options.params.statistics.round = 10
 logger = logging.getLogger(__name__)
@@ -395,7 +394,7 @@ def add_system_cost_rows(n):
 
         for idx, discount_rate in zip([decentral_idx, not_decentral_idx], [0.04, 0.07]):
             df.loc[idx, "annuity"] = (
-                calculate_annuity(df.loc[idx, "lifetime"], discount_rate)
+                pypsa.costs.annuity(discount_rate, df.loc[idx, "lifetime"])
                 * df.loc[idx, "onight_cost"]
             )
 
@@ -464,7 +463,7 @@ def get_system_cost(n, region):
 
     # Assuming 40 years lifetime, 7% discount rate
     grid_capex = pd.Series(
-        data=calculate_annuity(40, 0.07)
+        data=pypsa.costs.annuity(0.07, 40)
         * 5
         * baseyear_grid_invest.values,  # yearly invest for 5 years
         index=baseyear_grid_invest.index.str.replace(

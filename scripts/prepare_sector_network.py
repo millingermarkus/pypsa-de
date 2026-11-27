@@ -3144,7 +3144,7 @@ def add_land_transport(
     # read in transport demand in units driven km [100 km]
     transport = pd.read_csv(transport_demand_file, index_col=0, parse_dates=True)
     # transport growth factor
-    demand_factor = get(options["land_transport_demand_factor"], investment_year)
+    demand_factor = get(options["land_transport_demand_factor"], current_horizon)
     if demand_factor != 1:
         logger.warning(
             f"Changing land transport demand by {demand_factor * 100 - 100:+.2f}%."
@@ -3184,7 +3184,7 @@ def add_land_transport(
             temperature,
             spatial,
             options,
-            investment_year,
+            current_horizon,
         )
 
     if shares["fuel_cell"] > 0:
@@ -7835,7 +7835,7 @@ def main(
             pop_weighted_energy_totals=pop_weighted_energy_totals,
             options=options,
             spatial=spatial,
-            investment_year=investment_year,
+            investment_year=current_horizon,
         )
 
     if options["heating"]:
