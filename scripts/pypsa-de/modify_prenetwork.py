@@ -355,6 +355,17 @@ def add_wasserstoff_kernnetz(
     # from 2030 onwards all pipes are extendable (except from the ones the model build up before and the kernnetz lines)
 
 
+def read_industrial_demand(fn):
+    """
+    Industrial energy demand per node (TWh/a), with one header row (since the
+    PyPSA-Eur v2026.11 merge) or, in files of older runs, an extra first row.
+    """
+    df = pd.read_csv(fn, index_col=0)
+    if "electricity" not in df.columns:
+        df = pd.read_csv(fn, header=1, index_col=0)
+    return df
+
+
 def unravel_carbonaceous_fuels(
     n,
     costs,
@@ -577,7 +588,7 @@ def unravel_carbonaceous_fuels(
             unit="MWh_LHV",
         )
         industrial_demand = (
-            pd.read_csv(inputs.industrial_demand, header=1, index_col=0) * 1e6
+            read_industrial_demand(inputs.industrial_demand) * 1e6
         )  # TWh/a to MWh/a
         DE_meoh = (
             industrial_demand["methanol"].filter(like="DE").sum() / 8760
@@ -1477,7 +1488,7 @@ def scale_industry_elec_to_2025(n, industrial_energy_demand_2025):
     )
 
     model_demand_2025 = (
-        (pd.read_csv(industrial_energy_demand_2025, header=1, index_col=0) * 1e6)
+        (read_industrial_demand(industrial_energy_demand_2025) * 1e6)
         .filter(like="DE", axis=0)
         .sum()["electricity"]
     )
