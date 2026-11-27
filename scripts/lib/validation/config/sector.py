@@ -374,6 +374,31 @@ class _SolidBiomassImportConfig(BaseModel):
     )
 
 
+class _UnsustainableBioliquidsConfig(BaseModel):
+    """Configuration for `sector.unsustainable_bioliquids` settings."""
+
+    feedstock_cost: float = Field(
+        90,
+        description="Cost of the unsustainable bioliquids potential (currency/MWh of feedstock, net of co-product credits such as rapeseed meal or DDGS).",
+    )
+    efficiency: float = Field(
+        1.0,
+        description="Conversion efficiency from feedstock to liquid fuel (MWh fuel/MWh feedstock). Use 1 if the potential is given as fuel, as the Eurostat-based potentials are.",
+    )
+    conversion_cost: float = Field(
+        0.0,
+        description="Cost of converting the feedstock to liquid fuel, e.g. oilseed crushing and transesterification or fermentation (currency/MWh of fuel).",
+    )
+    min_use: float | dict[int, float] = Field(
+        0.0,
+        description="Minimum share of the unsustainable bioliquids potential that must be used, per planning horizon, e.g. to represent blending mandates.",
+    )
+    min_use_countries: list[str] = Field(
+        default_factory=list,
+        description="Countries to which `min_use` applies. Empty for all countries.",
+    )
+
+
 class _CorridorConfig(BaseModel):
     """Configuration for the candidate corridors of one carrier."""
 
@@ -1191,6 +1216,10 @@ class SectorConfig(BaseModel):
     solid_biomass_import: _SolidBiomassImportConfig = Field(
         default_factory=_SolidBiomassImportConfig,
         description="Solid biomass import configuration.",
+    )
+    unsustainable_bioliquids: _UnsustainableBioliquidsConfig = Field(
+        default_factory=_UnsustainableBioliquidsConfig,
+        description="Unsustainable (1st generation) bioliquids configuration.",
     )
     imports: _ImportsConfig = Field(
         default_factory=_ImportsConfig, description="Imports configuration."

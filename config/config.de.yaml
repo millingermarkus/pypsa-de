@@ -283,6 +283,19 @@ costs:
 # docs in https://pypsa-eur.readthedocs.io/en/latest/configuration.html#sector
 sector:
   v2g: false
+  unsustainable_bioliquids:
+    # BioMIP potential of 1st generation crops is feedstock: rapeseed/wheat ~45 EUR/MWh net
+    # of meal/DDGS credit, ~0.55 MWh fuel/MWh crop, ~20 EUR/MWh_fuel conversion -> ~100 EUR/MWh_fuel
+    feedstock_cost: 45
+    efficiency: 0.55
+    conversion_cost: 20
+    # current use under the GHG quota, phased out
+    min_use:
+      2020: 1
+      2025: 1
+      2030: 0.5
+      2035: 0
+    min_use_countries: [DE]
   solar_thermal: false
   district_heating:
     potential: 0.3

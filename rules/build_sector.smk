@@ -1007,6 +1007,9 @@ rule build_biomass_potentials_override:
         biomip_scenario=config_provider("biomass", "biomip_scenario"),
         biomip_feedstock="data/biomip_biomass_feedstock.csv",
         biomass_classes=config_provider("biomass", "classes"),
+        bioliquids_efficiency=config_provider(
+            "sector", "unsustainable_bioliquids", "efficiency"
+        ),
     script:
         scripts("build_biomass_potentials_override.py")
 

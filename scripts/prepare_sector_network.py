@@ -4377,6 +4377,7 @@ def add_biomass(
     biomass_transport_costs_file: str | None = None,
     transport_corridors: pd.DataFrame | None = None,
     nyears: float = 1,
+    current_horizon: int | None = None,
 ) -> None:
     """
     Add biomass-related components to the PyPSA network.
@@ -4634,15 +4635,36 @@ def add_biomass(
             unit="MWh_LHV",
         )
 
+        # the potential is feedstock; the link below converts it to fuel
+        bioliquids = options["unsustainable_bioliquids"]
+        min_use = get(bioliquids["min_use"], current_horizon)
+        min_use_countries = bioliquids["min_use_countries"]
+        if not min_use_countries:
+            bioliquids_min = min_use * unsustainable_liquid_biofuel_potentials_spatial
+        elif options["biomass_spatial"]:
+            in_countries = unsustainable_liquid_biofuel_potentials_spatial.index.str[
+                :2
+            ].isin(min_use_countries)
+            bioliquids_min = (
+                min_use * unsustainable_liquid_biofuel_potentials_spatial
+            ).where(in_countries, 0.0)
+        else:
+            bioliquids_min = (
+                min_use
+                * biomass_potentials.loc[
+                    biomass_potentials.index.str[:2].isin(min_use_countries),
+                    "unsustainable bioliquids",
+                ].sum()
+            )
+
         n.add(
             "Generator",
             spatial.biomass.bioliquids,
             bus=spatial.biomass.bioliquids,
             carrier="unsustainable bioliquids",
-            #p_nom_max=unsustainable_liquid_biofuel_potentials_spatial,
             p_nom_extendable=True,
-            marginal_cost=90, #10 EUR/GJ = 36 EUR/MWh. Based on http://dx.doi.org/10.1016/j.jclepro.2016.11.175, assuming sugar beet in Germany
-            #e_sum_min=unsustainable_liquid_biofuel_potentials_spatial,
+            marginal_cost=bioliquids["feedstock_cost"],
+            e_sum_min=bioliquids_min,
             e_sum_max=unsustainable_liquid_biofuel_potentials_spatial,
         )
 
@@ -4679,12 +4701,13 @@ def add_biomass(
             bus1=spatial.oil.nodes,
             bus2="co2 atmosphere",
             carrier="unsustainable bioliquids",
-            efficiency=1.0,
-            efficiency2=-costs.at["oil", "CO2 intensity"] + upstream_emissions,
+            efficiency=bioliquids["efficiency"],
+            # only the carbon that ends up in the fuel replaces fossil oil; the rest
+            # stays in co-products (meal, DDGS) or is biogenic process CO2
+            efficiency2=-bioliquids["efficiency"] * costs.at["oil", "CO2 intensity"]
+            + upstream_emissions,
+            marginal_cost=bioliquids["efficiency"] * bioliquids["conversion_cost"],
             p_nom_extendable=True,
-            #p_nom=unsustainable_liquid_biofuel_potentials_spatial,
-            #capital_cost=costs.at["ethanol from sugar crops", "capital_cost"],
-            #marginal_cost=costs.at["ethanol from sugar crops", "VOM"],
         )
 
 
@@ -7769,6 +7792,7 @@ def main(
             biomass_transport_costs_file=inputs.biomass_transport_costs,
             transport_corridors=corridors["biomass"],
             nyears=nyears,
+            current_horizon=current_horizon,
         )
 
     if (

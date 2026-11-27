@@ -1162,6 +1162,12 @@ sector:
     price: 54
     max_amount: 1390
     upstream_emissions_factor: 0.1
+  unsustainable_bioliquids:
+    feedstock_cost: 90
+    efficiency: 1.0
+    conversion_cost: 0.0
+    min_use: 0.0
+    min_use_countries: []
   imports:
     enable: false
     limit: .inf

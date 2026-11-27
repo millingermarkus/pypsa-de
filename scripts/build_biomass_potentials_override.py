@@ -131,10 +131,21 @@ if weights.isna().any() or not abs(weights.sum() - 1) < 1e-6:
 # BioMIP → PyPSA-Eur mapping
 # -------------------------------
 
-df.loc[de, "unsustainable bioliquids"] = (
-    subset.loc["1st gen for biodiesel/bioethanol", year]
-    * weights
-)
+# The BioMIP potential of 1st generation crops is feedstock (crop energy), while the
+# Eurostat-based potentials of the other countries are fuel. Put all on a feedstock
+# basis, which the conversion efficiency in prepare_sector_network turns into fuel.
+eta = snakemake.params.bioliquids_efficiency
+bl, bl_em = "unsustainable bioliquids", "unsustainable bioliquids upstream emissions"
+old_de_bioliquids = df.loc[de, bl].sum()
+
+df.loc[de, bl] = subset.loc["1st gen for biodiesel/bioethanol", year] * weights
+df.loc[~de, bl] /= eta
+
+# the upstream emissions are absolute (t/a) for the fuel produced: keep them for the
+# other countries and scale them for DE with the fuel now produced
+if bl_em in df:
+    factor = df.loc[de, bl_em].sum() / old_de_bioliquids if old_de_bioliquids else 0.0
+    df.loc[de, bl_em] = factor * eta * df.loc[de, bl]
 
 #Add new column for oily residues
 df["oily residues"] = 0.0
