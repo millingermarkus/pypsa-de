@@ -4378,6 +4378,7 @@ def add_biomass(
     transport_corridors: pd.DataFrame | None = None,
     nyears: float = 1,
     current_horizon: int | None = None,
+    biomass_import_ban: list[str] | None = None,
 ) -> None:
     """
     Add biomass-related components to the PyPSA network.
@@ -4489,7 +4490,18 @@ def add_biomass(
         # per-unit columns, undo the scaling of the potentials with nyears
         src_factor = biomass_potentials[src_factor_col] / nyears
         src_price = biomass_potentials["unsustainable solid biomass price"] / nyears
+        # the "transported" generators draw on the EU-wide pool, which does not
+        # track the origin: use the pool's potential-weighted mean factor, except
+        # in countries with a biomass import ban, which can only use their own
+        weight = biomass_potentials["unsustainable solid biomass"]
+        src_factor_pool = (
+            (src_factor * weight).sum() / weight.sum()
+            if weight.sum() > 0
+            else src_factor.mean()
+        )
         if options["biomass_spatial"]:
+            own = src_factor.index.str[:2].isin(biomass_import_ban or [])
+            src_factor_transported = src_factor.where(own, src_factor_pool).values
             src_factor = src_factor.rename(
                 index=lambda x: x + " unsustainable solid biomass"
             )
@@ -4497,12 +4509,7 @@ def add_biomass(
                 index=lambda x: x + " unsustainable solid biomass"
             )
         else:
-            weight = biomass_potentials["unsustainable solid biomass"]
-            src_factor = (
-                (src_factor * weight).sum() / weight.sum()
-                if weight.sum() > 0
-                else src_factor.mean()
-            )
+            src_factor = src_factor_pool
             src_price = src_price.mean()
         src_bus = spatial.biomass.nodes_unsustainable
     else:
@@ -4848,11 +4855,33 @@ def add_biomass(
             type="operational_limit",
         )
         if biomass_potentials["unsustainable solid biomass"].sum() > 0:
+            transported_bus = spatial.biomass.nodes
+            if src_upstream:
+                # own bus and link, as the factor differs from the local SRC
+                transported_bus = spatial.biomass.nodes_unsustainable + " transported"
+                n.add(
+                    "Bus",
+                    transported_bus,
+                    location=spatial.biomass.locations,
+                    carrier="unsustainable solid biomass",
+                    unit="MWh_LHV",
+                )
+                n.add(
+                    "Link",
+                    transported_bus,
+                    bus0=transported_bus,
+                    bus1=spatial.biomass.nodes,
+                    bus2="co2 atmosphere",
+                    carrier="unsustainable solid biomass",
+                    efficiency=1.0,
+                    efficiency2=src_factor_transported,
+                    p_nom_extendable=True,
+                )
             n.add(
                 "Generator",
                 spatial.biomass.nodes_unsustainable,
                 suffix=" transported",
-                bus=src_bus,
+                bus=transported_bus,
                 carrier="unsustainable solid biomass",
                 p_nom=10000,
                 marginal_cost=src_price
@@ -7843,6 +7872,7 @@ def main(
             transport_corridors=corridors["biomass"],
             nyears=nyears,
             current_horizon=current_horizon,
+            biomass_import_ban=getattr(params, "biomass_import_ban", None) or [],
         )
 
     if (
