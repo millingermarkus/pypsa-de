@@ -2137,7 +2137,7 @@ def add_electricity_grid_connection(n: pypsa.Network, costs: pd.DataFrame) -> No
     )
     n.generators.loc[gens, "capital_cost"] += costs.at[name, "capital_cost"]
     n.generators.loc[gens, "connection_onight_cost"] = costs.at[
-        "distribution grid reinforcement", "investment"
+        name, "investment"
     ]
 
 
