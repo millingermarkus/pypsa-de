@@ -1019,6 +1019,13 @@ def modify_industry_demand(
         "industry electricity",
         "coal for industry",
     ]
+    # with `sector: industry_heat: enable`, process heat above 100 °C is a load per
+    # temperature band given as fuel input, which replaces the fossil fuels and solid
+    # biomass for heat in the loads above. The UBA totals still include these fuels.
+    heat_bands = n.loads.carrier.str.fullmatch(r"heat\S+ industry")
+    _industry_loads += sorted(n.loads.carrier[heat_bands].unique())
+    endogenous_heat = heat_bands.any()
+
     industry_loads = n.loads.query(
         f"carrier in {_industry_loads} and bus.str.startswith('DE')"
     )
@@ -1038,12 +1045,15 @@ def modify_industry_demand(
     else:
         non_energy_corrected = non_energy
 
-    for carrier in [
+    scaled_separately = [
         "industry electricity",
         # "H2 for industry", # skip because UBA is too optimistic on H2
-        "solid biomass for industry",
         "low-temperature heat for industry",
-    ]:
+    ]
+    if not endogenous_heat:
+        scaled_separately.append("solid biomass for industry")
+
+    for carrier in scaled_separately:
         loads_i = n.loads.query(
             f"carrier == '{carrier}' and bus.str.startswith('DE')"
         ).index
@@ -1059,15 +1069,31 @@ def modify_industry_demand(
             f"Total load of {carrier} in DE after scaling: {n.loads.loc[loads_i, 'p_set'].sum() * 8760:.2f} MWh/a"
         )
 
-    # Fossil fuels are aggregated in UBA MWMS but have to be scaled separately
-    fossil_loads = industry_loads.query("carrier.str.contains('gas|coal|naphtha')")
+    # Fossil fuels are aggregated in UBA MWMS but have to be scaled separately.
+    # With endogenous industry heat, the heat bands and solid biomass are scaled
+    # together with them to the UBA fossil and solid biomass total, as the heat
+    # bands can be supplied by either.
+    if endogenous_heat:
+        fuel_carriers = r"gas|coal|naphtha|solid biomass|heat\S+ industry"
+        fuel_target = new_demand["fossil"] + new_demand["solid biomass for industry"]
+    else:
+        fuel_carriers = "gas|coal|naphtha"
+        fuel_target = new_demand["fossil"]
+    fossil_loads = industry_loads[industry_loads.carrier.str.contains(fuel_carriers)]
     fossil_totals = (
         fossil_loads[["p_set", "carrier"]].groupby("carrier").p_set.sum() * 8760
     )
-    fossil_energy = fossil_totals - non_energy[fossil_totals.index]
-    fossil_energy_corrected = fossil_energy * new_demand["fossil"] / fossil_energy.sum()
-    fossil_totals_corrected = (
-        fossil_energy_corrected + non_energy_corrected[fossil_totals.index]
+    fossil_energy = fossil_totals - non_energy.reindex(
+        fossil_totals.index, fill_value=0
+    )
+    fossil_energy_corrected = fossil_energy * fuel_target / fossil_energy.sum()
+    fossil_totals_corrected = fossil_energy_corrected + non_energy_corrected.reindex(
+        fossil_totals.index, fill_value=0
+    )
+    logger.info(
+        f"Scaling industrial fuel loads in DE ({', '.join(fossil_totals.index)}) "
+        f"from {fossil_energy.sum() / 1e6:.1f} to {fuel_target / 1e6:.1f} TWh/a "
+        "excluding non-energy use."
     )
     for carrier in fossil_totals.index:
         loads_i = fossil_loads.query(
