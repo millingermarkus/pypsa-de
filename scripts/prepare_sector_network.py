@@ -6628,8 +6628,9 @@ def add_aviation(
             efficiency=1 / costs.at[tech, "methanol-input"],
             efficiency2=-costs.at[tech, "hydrogen-input"]
             / costs.at[tech, "methanol-input"],
-            efficiency3=costs.at["oil", "CO2 intensity"]
-            / costs.at[tech, "methanol-input"],
+            # all carbon of the methanol is released: in the kerosene, which is
+            # burnt at the demand bus1, and in by-products of the synthesis
+            efficiency3=costs.at["methanolisation", "carbondioxide-input"],
             p_nom_extendable=True,
             lifetime=costs.at[tech, "lifetime"],
         )
